@@ -17,3 +17,7 @@ Galeria digital de autorretratos de Vincent van Gogh, com leitura de cor e conte
 ## Versão original
 
 [Abrir a versão original](./exercicio.html).
+
+## Como explorar a exposição
+
+Mova o cursor sobre uma pintura ou toque nela para revelar a reprodução em cores por uma máscara orgânica desenhada em Canvas. Para preservar o gesto de rolagem no celular, a revelação por toque desaparece após uma breve pausa. **Mostrar cores** alterna a reprodução inteira. **Ampliar obra** leva o quadro ao modal com uma transição assimétrica. Com movimento reduzido, a máscara fica estática sob o ponteiro e o modal abre imediatamente.
