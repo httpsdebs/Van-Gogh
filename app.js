@@ -19,6 +19,9 @@ const works = [
     "context": "O fundo frio realça os tons quentes do rosto. Os autorretratos serviram como campo de estudo de cor, textura e expressão ao longo da carreira do artista.",
     "src": "./img/vincent-van-gogh-thumbnail-2.jpg"
   }
+,
+{"title": "A Noite Estrelada", "context": "Um cipreste escuro atravessa a aldeia e o céu. Van Gogh pintou a paisagem em Saint-Rémy, articulando curvas luminosas sobre a noite azul.", "src": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Starry_Night.webp"},
+{"title": "Terraço do Café à Noite", "context": "A luz do café da Place du Forum alarga a calçada em amarelo e laranja, diante da rua em azul profundo. Van Gogh explorou esse contraste ao pintar a cena em Arles.", "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Van_Gogh_-_Terrace_of_a_Caf%C3%A9_at_Night_%28Place_du_Forum%29_1888.jpg/960px-Van_Gogh_-_Terrace_of_a_Caf%C3%A9_at_Night_%28Place_du_Forum%29_1888.jpg"}
 ];
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const dialog = document.querySelector("#artwork");
@@ -31,6 +34,9 @@ for (const surface of document.querySelectorAll(".liquid")) {
   canvas.setAttribute("aria-hidden", "true");
   surface.append(canvas);
   const context = canvas.getContext("2d");
+  const layer=document.createElement("canvas");
+  const paint=layer.getContext("2d");
+  let direction={x:1,y:0};
   const button = surface.parentElement.querySelector(".color-toggle");
   let point;
   let raf = 0;
@@ -92,7 +98,43 @@ for (const surface of document.querySelectorAll(".liquid")) {
     const dw = image.naturalWidth * scale;
     const dh = image.naturalHeight * scale;
     context.globalCompositeOperation = "source-in";
-    context.drawImage(image, (width - dw) / 2, (height - dh) / 2, dw, dh);
+    if(paint){
+      if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h;}
+      paint.setTransform(pixelRatio,0,0,pixelRatio,0,0);
+      paint.clearRect(0,0,width,height);
+      const left=(width-dw)/2;
+      const top=(height-dh)/2;
+      paint.drawImage(image,left,top,dw,dh);
+      const bands=17;
+      const extent=radius*1.13;
+      const bandHeight=extent*2/bands;
+      for(let i=0;i<bands;i++){
+        const y=point.y-extent+i*bandHeight;
+        const u=(i+.5)/bands*2-1;
+        const force=Math.cos(u*Math.PI/2)**2;
+        const offset=Math.sin(u*8.5+t*1.22)*force*radius*.17;
+        const skew=direction.x*offset;
+        const lift=direction.y*offset*.52;
+        paint.save();
+        paint.beginPath();
+        paint.rect(Math.max(0,point.x-extent),y,extent*2,bandHeight+.6);
+        paint.clip();
+        paint.drawImage(image,left+skew,top+lift,dw,dh);
+        paint.restore();
+      }
+      paint.globalCompositeOperation="soft-light";
+      const beam=paint.createLinearGradient(point.x-radius*direction.x,point.y-radius*direction.y,point.x+radius*direction.x,point.y+radius*direction.y);
+      beam.addColorStop(0,"#0000");
+      beam.addColorStop(.35,"#20142d5c");
+      beam.addColorStop(.47,"#fff2c758");
+      beam.addColorStop(.54,"#ffffff93");
+      beam.addColorStop(.68,"#26182553");
+      beam.addColorStop(1,"#0000");
+      paint.fillStyle=beam;
+      paint.fillRect(point.x-extent,point.y-extent,extent*2,extent*2);
+      paint.globalCompositeOperation="source-over";
+      context.drawImage(layer,0,0,width,height);
+    }else context.drawImage(image,(width-dw)/2,(height-dh)/2,dw,dh);
     context.globalCompositeOperation = "source-over";
     if (!motion.matches) raf = requestAnimationFrame(draw);
   };
@@ -100,7 +142,13 @@ for (const surface of document.querySelectorAll(".liquid")) {
     if (document.hidden) return;
     const rect = canvas.getBoundingClientRect();
     const now = performance.now();
-    point = { x:event.clientX - rect.left, y:event.clientY - rect.top };
+    const next={x:event.clientX-rect.left,y:event.clientY-rect.top};
+    if(point){
+      const dx=next.x-point.x,dy=next.y-point.y;
+      const velocity=Math.hypot(dx,dy);
+      if(velocity>.75)direction={x:dx/velocity,y:dy/velocity};
+    }
+    point=next;
     if (!motion.matches && now - lastStamp > 30) {
       traces.push({ ...point,time:now });
       if (traces.length > 13) traces.shift();
@@ -143,6 +191,9 @@ document.querySelector("#obras").addEventListener("click", event => {
   document.querySelector("#work-title").textContent = work.title;
   document.querySelector("#work-context").textContent = work.context;
   workImage.alt = work.title;
+  workImage.hidden = false;
+  workImage.alt = work.title;
+  workImage.removeAttribute("data-procedural");
   workImage.src = work.src;
   renderPigments(Number(button.dataset.work));
   resetLens();
@@ -184,29 +235,47 @@ const inspection = document.querySelector("#inspect");
 const lens = document.querySelector("#loupe");
 const mat = lens.parentElement;
 const magnify = document.querySelector("#magnify");
-const axisX = document.querySelector("#lens-x");
-const axisY = document.querySelector("#lens-y");
+const position = { x:.5,y:.5 };
+const marker=document.querySelector("#pigment-spot");
+const modes=[...document.querySelectorAll("[data-mode]")];
+let selectedPigment;
 const list = document.querySelector("#pigment-list");
 const pigmentCopy = document.querySelector("#pigment-copy");
 let lensFrame = 0;
+for(const button of modes)button.addEventListener("click",()=>setMode(button.dataset.mode));
+function setMode(mode){
+  mat.dataset.paint=mode;
+  for(const button of modes)button.setAttribute("aria-pressed",String(button.dataset.mode===mode));
+}
 const pigmentFamilies = [
-  ["Azuis de cobalto","Desenvolvidos no início do século XIX, os azuis de cobalto ampliaram a paleta disponível para pinceladas frias e luminosas."],
+  ["Azul de Cobalto","Desenvolvidos no início do século XIX, os azuis de cobalto ampliaram a paleta disponível para pinceladas frias e luminosas."],
   ["Verdes minerais","Novos verdes industriais se difundiram no século XIX. Alguns eram instáveis ou tóxicos, e seu emprego variava entre ateliês."],
-  ["Azuis escuros","O azul da Prússia, disponível desde o início do século XVIII, oferecia um caminho para sombras frias e profundas."],
-  ["Terras avermelhadas","Ocres e terras ricas em óxidos de ferro estão entre os pigmentos mais antigos e forneciam uma gama de marrons e vermelhos quentes."],
-  ["Amarelos de terra","O ocre amarelo foi usado por séculos. No século XIX compartilhou as paletas com amarelos industriais, como o amarelo de cromo."],
+  ["Azul da Prússia","Desde o início do século XVIII, esse azul sintético ampliou o repertório de sombras profundas. Experimente acompanhar as zonas azuis ao redor dos pontos luminosos."],
+  ["Ocre","Terra rica em óxidos de ferro, o ocre passa do amarelo ao castanho e ao vermelho. Tons terrosos ajudam a estruturar rostos, figuras e superfícies."],
+  ["Amarelo de Cromo","O pigmento industrial do século XIX abriu uma faixa de amarelos intensos. Seu uso é documentado em Girassóis. Aqui, compare a força dos amarelos nas zonas iluminadas."],
   ["Violetas","Violetas eram obtidos pela mistura de azuis e vermelhos. O século XIX também trouxe pigmentos violetas produzidos industrialmente."]
 ];
-const colorGroups = [[0,1,2,3],[1,1,4,3],[4,3,5,2],[2,1,4,3]];
+const colorGroups = [[0,1,2,3],[1,1,4,3],[4,3,5,2],[2,1,4,3],[2,4,3,1],[2,4,3,1]];
+const swatchAreas=[
+ [[.24,.19,.20],[.69,.59,.19],[.49,.81,.18],[.47,.50,.11]],
+ [[.22,.30,.20],[.73,.28,.14],[.54,.36,.11],[.61,.57,.09]],
+ [[.49,.31,.18],[.55,.58,.10],[.72,.44,.15],[.36,.76,.18]],
+ [[.22,.19,.17],[.79,.44,.16],[.53,.41,.12],[.53,.74,.16]],
+ [[.65,.33,.25],[.88,.21,.13],[.53,.75,.16],[.19,.64,.20]],
+ [[.73,.15,.17],[.42,.52,.16],[.34,.75,.20],[.62,.55,.14]]
+];
 function renderPigments(index) {
   list.replaceChildren();
+  pigmentCopy.textContent="";
+  selectedPigment=undefined;
+  marker.style.display="none";
   const colors = [...document.querySelectorAll(".card")][index].querySelectorAll(".swatches code");
   for (const [i, sample] of [...colors].entries()) {
     const family = pigmentFamilies[colorGroups[index][i]];
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.pigment = String(i);
-    button.setAttribute("aria-pressed", String(i === 0));
+    button.setAttribute("aria-pressed", "false");
     const chip = document.createElement("span");
     chip.className = "paint-chip";
     chip.style.backgroundColor = sample.textContent;
@@ -215,8 +284,10 @@ function renderPigments(index) {
     button.addEventListener("click", () => {
       [...list.children].forEach(item => item.setAttribute("aria-pressed", String(item === button)));
       pigmentCopy.textContent = family[1];
+      selectedPigment={area:swatchAreas[index][i],color:sample.textContent};
+      drawPigment();
     });
-    if (i === 0) pigmentCopy.textContent = family[1];
+
     list.append(button);
   }
 }
@@ -224,7 +295,8 @@ function resetLens() {
   mat.classList.remove("lens-active");
   inspection.setAttribute("aria-pressed","false");
   inspection.textContent = "Ativar lupa";
-  axisX.value = axisY.value = "50";
+  position.x=position.y=.5;
+  setMode("original");
 }
 function drawLens() {
   lensFrame = 0;
@@ -234,8 +306,8 @@ function drawLens() {
   const fit = Math.min(w / workImage.naturalWidth,h / workImage.naturalHeight);
   const iw = workImage.naturalWidth * fit;
   const ih = workImage.naturalHeight * fit;
-  const fx = Number(axisX.value) / 100;
-  const fy = Number(axisY.value) / 100;
+  const fx=position.x;
+  const fy=position.y;
   const zoom = Number(magnify.value);
   lens.style.left = (w - iw) / 2 + fx * iw + "px";
   lens.style.top = (h - ih) / 2 + fy * ih + "px";
@@ -252,20 +324,42 @@ inspection.addEventListener("click", () => {
   inspection.textContent = active ? "Desativar lupa" : "Ativar lupa";
   queueLens();
 });
-for (const input of [magnify, axisX, axisY]) input.addEventListener("input", queueLens);
+magnify.addEventListener("input",queueLens);
 function moveLens(event) {
   if (!mat.classList.contains("lens-active") || !workImage.naturalWidth) return;
   const rect = mat.getBoundingClientRect();
   const fit = Math.min(rect.width / workImage.naturalWidth,rect.height / workImage.naturalHeight);
   const w = workImage.naturalWidth * fit;
   const h = workImage.naturalHeight * fit;
-  axisX.value = Math.max(0,Math.min(100,100 * (event.clientX - rect.left - (rect.width - w) / 2) / w));
-  axisY.value = Math.max(0,Math.min(100,100 * (event.clientY - rect.top - (rect.height - h) / 2) / h));
+  position.x=Math.max(0,Math.min(1,(event.clientX-rect.left-(rect.width-w)/2)/w));
+  position.y=Math.max(0,Math.min(1,(event.clientY-rect.top-(rect.height-h)/2)/h));
   queueLens();
 }
 mat.addEventListener("pointermove", moveLens);
 mat.addEventListener("pointerdown", moveLens);
-workImage.addEventListener("load", queueLens);
+function drawPigment(){
+  if(!selectedPigment||!workImage.naturalWidth)return;
+  const [x,y,size]=selectedPigment.area;
+  const width=mat.clientWidth,height=mat.clientHeight;
+  const fit=Math.min(width/workImage.naturalWidth,height/workImage.naturalHeight);
+  const w=workImage.naturalWidth*fit,h=workImage.naturalHeight*fit;
+  marker.style.display="block";
+  marker.style.left=(width-w)/2+w*x+"px";
+  marker.style.top=(height-h)/2+h*y+"px";
+  marker.style.width=Math.min(w,h)*size*1.65+"px";
+  marker.style.setProperty("--pigment",selectedPigment.color);
+}
+mat.tabIndex=0;
+mat.setAttribute("aria-label","Pintura ampliada. Com a lupa ativa, use as setas para mover a lente.");
+mat.addEventListener("keydown",event=>{
+  if(!mat.classList.contains("lens-active")||!["ArrowRight","ArrowLeft","ArrowUp","ArrowDown"].includes(event.key))return;
+  event.preventDefault();
+  const axis=event.key==="ArrowRight"||event.key==="ArrowLeft"?"x":"y";
+  position[axis]=Math.max(0,Math.min(1,position[axis]+(["ArrowRight","ArrowDown"].includes(event.key)?.055:-.055)));
+  queueLens();
+});
+workImage.addEventListener("load",()=>{queueLens();drawPigment();});
+new ResizeObserver(drawPigment).observe(mat);
 window.addEventListener("resize", queueLens);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { transition?.cancel(); if (lensFrame) cancelAnimationFrame(lensFrame); lensFrame = 0; }

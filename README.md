@@ -1,27 +1,16 @@
 # Van Gogh
 
-Galeria digital de autorretratos de Vincent van Gogh, com leitura de cor e contexto histórico.
+Acervo interativo com quatro autorretratos, **A Noite Estrelada** e **Terraço do Café à Noite**.
 
-## O que mudou
+- Use cursor ou dedo como pincel. O Canvas revela a cor sob o carvão com fluxo, deformação direcional, brilho especular e rastro.
+- Abra uma obra para alternar entre pintura, relevo e carvão. A lente circular acompanha mouse ou dedo. Com foco na pintura e a lente ligada, use as setas para mover a lupa.
+- As amostras do Estúdio de Pigmentos marcam regiões cromáticas e contextualizam famílias de cores. A marcação segue a reprodução visível e serve para leitura artística.
+- Se uma reprodução falhar, a galeria gera um estudo de pinceladas procedural. O modo de movimento reduzido desativa transições e rastros animados.
 
-- Quatro autorretratos do acervo original, cada um com paleta aproximada e comentário histórico.
-- Modal nativo com imagem ampliada, navegação por teclado e fechamento por Escape.
-- Paleta em azul-noite e ouro ocre com tipografia editorial.
+[GitHub Pages](https://httpsdebs.github.io/Van-Gogh/)
 
-## Como visualizar
+## Reproduções e referências
 
-- Página do projeto, quando o GitHub Pages estiver ativo: [Van Gogh](https://httpsdebs.github.io/Van-Gogh/).
-- Para publicar por branch, abra **Settings → Pages**, selecione **Deploy from a branch** e escolha `main` com a pasta `/(root)`. Se já houver um workflow de Pages configurado, mantenha a origem em **GitHub Actions**.
-- Para testar localmente, execute `python3 -m http.server 8000` na raiz e visite [localhost:8000](http://localhost:8000).
-
-## Versão original
-
-[Abrir a versão original](./exercicio.html).
-
-## Como explorar a exposição
-
-Mova o cursor sobre uma pintura ou toque nela para revelar a reprodução em cores por uma máscara orgânica desenhada em Canvas. Para preservar o gesto de rolagem no celular, a revelação por toque desaparece após uma breve pausa. **Mostrar cores** alterna a reprodução inteira. **Ampliar obra** leva o quadro ao modal com uma transição assimétrica. Com movimento reduzido, a máscara fica estática sob o ponteiro e o modal abre imediatamente.
-
-## Pinceladas e pigmentos
-
-O pincel reage a toque e cursor. Um campo de fluxo advecta marcas curtas e dissolve o carvão digital sobre a reprodução. Se a imagem falhar, o navegador gera um estudo pós-impressionista de reserva em alta resolução e o identifica como procedural. O modal amplia a obra com uma deformação curva. A lupa tem zoom e coordenadas acessíveis por teclado. O estúdio de pigmentos apresenta histórias de famílias cromáticas aproximadas, sem afirmar a composição química das pinturas. O áudio opcional é sintetizado no navegador.
+- [A Noite Estrelada — reprodução Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Starry_Night.webp) · [MoMA](https://www.moma.org/collection/works/79802)
+- [Terraço do Café à Noite — reprodução Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Terrace_of_a_Caf%C3%A9_at_Night_(Place_du_Forum)_1888.jpg) · [Kröller-Müller Museum](https://www.krollermuller.nl/en/collection/vincent-van-gogh-terrace-of-a-caf-at-night-place-du-forum-km-108-565)
+- [Amarelo de Cromo em Girassóis — National Gallery](https://www.nationalgallery.org.uk/paintings/learn-about-art/paintings-in-depth/the-sunflowers?viewPage=4)
