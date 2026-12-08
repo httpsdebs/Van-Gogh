@@ -7,6 +7,7 @@
   <title>Van Gogh</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./studio.js" defer></script>
+  <script src="./impasto.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -48,10 +49,6 @@
 <p>Toque numa amostra para visitar a região da pintura e conhecer a história da cor.</p>
 <div id="pigment-list"></div><p id="pigment-copy" role="status"></p></section></dialog></main>
   <footer><div class="wrap">Vincent van Gogh · Retratos e paisagens</div></footer>
-<svg class="paint-filter" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-<filter id="oil-relief" color-interpolation-filters="sRGB">
-  <feConvolveMatrix in="SourceGraphic" order="3" kernelMatrix="-1 -1 0 -1 1 1 0 1 1" divisor="1" bias="0.18" preserveAlpha="true" result="relief"/>
-  <feBlend in="relief" in2="SourceGraphic" mode="soft-light"/>
-</filter></svg>
+
 </body>
 </html>
