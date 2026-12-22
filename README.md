@@ -1,32 +1,14 @@
-![Van Gogh — Autorretratos e paisagens](./assets/cover.svg)
+![Vincent van Gogh — Quatro autorretratos e duas paisagens](./assets/cover.svg)
 
-# Van Gogh
+# Vincent van Gogh
 
-**[Demonstração ao vivo (GitHub Pages)](https://httpsdebs.github.io/Van-Gogh/)**
+Passe o cursor ou toque na pintura para revelar a cor sem deformar a imagem. Ao fechar a ampliação, a obra retorna em faixas à coleção.
 
-## O que é
-
-Acervo interativo com quatro autorretratos e duas paisagens de Van Gogh.<br>
-Explore A Noite Estrelada e Terraço do Café à Noite.
-
-## Interação
-
-Passe o ponteiro ou toque na pintura para recuperar a cor sob uma máscara líquida. Amplie a obra e depois feche a janela para vê-la voltar em faixas à coleção.
-
-## Tecnologias
+**[Abrir no GitHub Pages](https://httpsdebs.github.io/Van-Gogh/)**
 
 JavaScript, Canvas, CSS.
 
-## Execução local
-
-Na raiz do repositório, execute `python3 -m http.server 8000` e abra [localhost:8000](http://localhost:8000/).
-
-## O que faz
-
-- Use cursor ou dedo como pincel. A máscara ondula e deixa um rastro ao revelar a cor sob o carvão. As duas camadas mantêm a mesma proporção e o mesmo alinhamento.
-- Abra uma obra para alternar entre pintura, relevo e carvão. O relevo calcula o gradiente de luminância da reprodução e simula luz rasante sem deslocar a imagem. A lente circular acompanha mouse ou dedo. Com foco na pintura e a lente ligada, use as setas para mover a lupa.
-- As amostras do Estúdio de Pigmentos marcam regiões cromáticas e contextualizam famílias de cores. A marcação segue a reprodução visível e serve para leitura artística.
-- Se uma reprodução falhar, a galeria gera um estudo de pinceladas procedural. O modo de movimento reduzido desativa transições e rastros animados.
+Para testar, rode `python3 -m http.server 8000` na raiz e abra [localhost:8000](http://localhost:8000/).
 
 ## Fontes e créditos
 
