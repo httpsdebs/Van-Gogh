@@ -24,6 +24,7 @@ const works = [
 {"title": "Terraço do Café à Noite", "context": "A luz do café da Place du Forum alarga a calçada em amarelo e laranja, diante da rua em azul profundo. Van Gogh explorou esse contraste ao pintar a cena em Arles.", "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Van_Gogh_-_Terrace_of_a_Caf%C3%A9_at_Night_%28Place_du_Forum%29_1888.jpg/960px-Van_Gogh_-_Terrace_of_a_Caf%C3%A9_at_Night_%28Place_du_Forum%29_1888.jpg"}
 ];
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
+let returnTarget;
 const dialog = document.querySelector("#artwork");
 const workImage = document.querySelector("#work-image");
 const { element, lightFilter, mountBrush } = window.impasto;
@@ -38,6 +39,8 @@ document.querySelector("#obras").addEventListener("click", event => {
   document.querySelector("#work-title").textContent = work.title;
   document.querySelector("#work-context").textContent = work.context;
   const origin = button.closest(".card").querySelector(".liquid img");
+  clearReturn();
+  returnTarget=origin;
   workImage.hidden = false;
   workImage.alt = origin.dataset.procedural ? origin.alt : work.title;
   if (origin.dataset.procedural) workImage.dataset.procedural = "true";
@@ -195,3 +198,57 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) { if (lensFrame) cancelAnimationFrame(lensFrame); lensFrame = 0; }
   else queueLens();
 });
+
+// Project horizontal strips back into the index, with the near edge arriving first.
+let returnFrame=0;
+const sheet=document.createElement("canvas");
+sheet.setAttribute("aria-hidden","true");
+sheet.className="return-sheet";
+function clearReturn(){
+  cancelAnimationFrame(returnFrame);
+  sheet.remove();
+}
+motion.addEventListener("change",clearReturn);
+window.addEventListener("resize",clearReturn);
+window.addEventListener("scroll",clearReturn,{passive:true});
+function minimize(){
+  clearReturn();
+  if(motion.matches || !workImage.complete || !workImage.naturalWidth || workImage.hidden) return;
+  const rect=workImage.getBoundingClientRect();
+  const thumb=returnTarget?.getBoundingClientRect();
+  if(!thumb || !rect.width || rect.bottom<0 || rect.top>innerHeight) return;
+  const ctx=sheet.getContext("2d");
+  if(!ctx) return;
+  const fit=Math.min(rect.width/workImage.naturalWidth,rect.height/workImage.naturalHeight);
+  const w=workImage.naturalWidth*fit, h=workImage.naturalHeight*fit;
+  const cx=rect.left+rect.width/2, top=rect.top+(rect.height-h)/2;
+  const endX=thumb.left+thumb.width/2;
+  const endY=Math.min(innerHeight-10,Math.max(10,thumb.top+thumb.height/2));
+  const scale=Math.min(1.5,devicePixelRatio);
+  sheet.width=innerWidth*scale;
+  sheet.height=innerHeight*scale;
+  ctx.scale(scale,scale);
+  document.body.append(sheet);
+  const start=performance.now();
+  function draw(now){
+    const t=Math.max(0,(now-start)/540);
+    if(t>=1) return clearReturn();
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    const progress=t*t*(3-2*t);
+    const height=h*(1-.97*progress);
+    const y=top+(endY-top)*progress;
+    ctx.globalAlpha=Math.min(1,(1-t)*4);
+    for(let i=0;i<64;i++){
+      const v=i/64;
+      const near=endY>top+h/2?v:1-v;
+      const bend=progress+Math.sin(progress*Math.PI)*(near-.5)*.52;
+      const width=w*(1-.94*bend);
+      ctx.drawImage(workImage,0,v*workImage.naturalHeight,workImage.naturalWidth,workImage.naturalHeight/64,
+        cx+(endX-cx)*bend-width/2,y+v*height,width,height/64+.65);
+    }
+    returnFrame=requestAnimationFrame(draw);
+  }
+  draw(start);
+}
+dialog.addEventListener("cancel",minimize);
+dialog.querySelector("form").addEventListener("submit",minimize);
