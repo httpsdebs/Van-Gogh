@@ -1,6 +1,21 @@
+![Van Gogh — Autorretratos e paisagens](./assets/cover.svg)
+
 # Van Gogh
 
-Acervo interativo com quatro autorretratos, **A Noite Estrelada** e **Terraço do Café à Noite**.
+**[Demonstração ao vivo (GitHub Pages)](https://httpsdebs.github.io/Van-Gogh/)**
+
+## O que é
+
+Acervo interativo com quatro autorretratos e duas paisagens de Van Gogh.<br>
+Explore A Noite Estrelada e Terraço do Café à Noite.
+
+## Tecnologias
+
+JavaScript, Canvas, CSS.
+
+## Execução local
+
+Na raiz do repositório, execute `python3 -m http.server 8000` e abra [localhost:8000](http://localhost:8000/).
 
 ## O que faz
 
@@ -8,14 +23,6 @@ Acervo interativo com quatro autorretratos, **A Noite Estrelada** e **Terraço d
 - Abra uma obra para alternar entre pintura, relevo e carvão. O relevo calcula o gradiente de luminância da reprodução e simula luz rasante sem deslocar a imagem. A lente circular acompanha mouse ou dedo. Com foco na pintura e a lente ligada, use as setas para mover a lupa.
 - As amostras do Estúdio de Pigmentos marcam regiões cromáticas e contextualizam famílias de cores. A marcação segue a reprodução visível e serve para leitura artística.
 - Se uma reprodução falhar, a galeria gera um estudo de pinceladas procedural. O modo de movimento reduzido desativa transições e rastros animados.
-
-## Tecnologias
-
-JavaScript, HTML, CSS e Canvas.
-
-## Como abrir ou rodar
-
-[GitHub Pages](https://httpsdebs.github.io/Van-Gogh/)
 
 ## Fontes e créditos
 
