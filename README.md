@@ -9,6 +9,10 @@
 Acervo interativo com quatro autorretratos e duas paisagens de Van Gogh.<br>
 Explore A Noite Estrelada e Terraço do Café à Noite.
 
+## Interação
+
+Passe o ponteiro ou toque na pintura para recuperar a cor sob uma máscara líquida. Amplie a obra e depois feche a janela para vê-la voltar em faixas à coleção.
+
 ## Tecnologias
 
 JavaScript, Canvas, CSS.
